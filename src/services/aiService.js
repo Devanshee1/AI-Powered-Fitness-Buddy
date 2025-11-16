@@ -9,7 +9,7 @@ export const generateWorkout = async (userProfile) => {
 IMPORTANT: Return ONLY valid JSON with no markdown, no explanation, no extra text. Format:
 {"workouts":[{"name":"Workout Name","type":"cardio","duration":30,"calories":250,"exercises":["Exercise 1 - 3x10","Exercise 2 - 2x15"]}]}`;
 
-    const res = await fetch("http://localhost:5001/api/chat", {
+    const res = await fetch("https://ai-powered-fitness-buddy-1.onrender.com/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ prompt }),
@@ -78,7 +78,7 @@ Question: ${question}
 
 Give concise, practical advice in 3-5 short paragraphs. Be encouraging and specific. Max 200 words.`;
 
-    const res = await fetch("http://localhost:5001/api/chat", {
+    const res = await fetch("https://ai-powered-fitness-buddy-1.onrender.com/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ prompt }),

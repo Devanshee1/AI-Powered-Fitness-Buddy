@@ -17,7 +17,7 @@ const Progress = () => {
 
   const fetchProgressData = async () => {
     try {
-      const response = await fetch('http://localhost:5001/api/progress/weekly', {
+      const response = await fetch('https://ai-powered-fitness-buddy-1.onrender.com/api/progress/weekly', {
         headers: {
           'Authorization': `Bearer ${token}`,
         },
@@ -38,7 +38,7 @@ const Progress = () => {
 
   const fetchWorkouts = async () => {
     try {
-      const response = await fetch('http://localhost:5001/api/workouts?limit=20', {
+      const response = await fetch('https://ai-powered-fitness-buddy-1.onrender.com/api/workouts?limit=20', {
         headers: {
           'Authorization': `Bearer ${token}`,
         },

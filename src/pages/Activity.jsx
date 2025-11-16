@@ -15,14 +15,14 @@ const ActivityPage = () => {
   const fetchActivityData = async () => {
     try {
       // Fetch today's steps
-      const stepsResponse = await fetch('http://localhost:5001/api/progress/today', {
+      const stepsResponse = await fetch('https://ai-powered-fitness-buddy-1.onrender.com/api/progress/today', {
         headers: {
           'Authorization': `Bearer ${token}`,
         },
       });
 
       // Fetch workout history
-      const workoutsResponse = await fetch('http://localhost:5001/api/workouts?limit=20', {
+      const workoutsResponse = await fetch('https://ai-powered-fitness-buddy-1.onrender.com/api/workouts?limit=20', {
         headers: {
           'Authorization': `Bearer ${token}`,
         },

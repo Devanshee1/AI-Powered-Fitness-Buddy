@@ -25,7 +25,7 @@ export const AuthProvider = ({ children }) => {
       if (storedToken && storedUser) {
         try {
           // Verify token is still valid by fetching user data
-          const response = await fetch('http://localhost:5001/api/auth/me', {
+          const response = await fetch('https://ai-powered-fitness-buddy-1.onrender.com/api/auth/me', {
             headers: {
               Authorization: `Bearer ${storedToken}`,
             },

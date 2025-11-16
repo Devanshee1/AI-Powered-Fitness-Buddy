@@ -77,7 +77,7 @@ const Signup = ({ onSignup }) => {
     try {
       const { confirmPassword, ...signupData } = formData;
 
-      const response = await fetch("http://localhost:5001/api/auth/register", {
+      const response = await fetch("https://ai-powered-fitness-buddy-1.onrender.com/api/auth/register", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

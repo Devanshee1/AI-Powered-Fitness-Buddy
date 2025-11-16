@@ -251,7 +251,7 @@ const FitnessBuddy = () => {
     const loadTodaySteps = async () => {
       if (isAuthenticated && token) {
         try {
-          const response = await fetch('http://localhost:5001/api/progress/today', {
+          const response = await fetch('https://ai-powered-fitness-buddy-1.onrender.com/api/progress/today', {
             headers: {
               'Authorization': `Bearer ${token}`,
             },
@@ -304,7 +304,7 @@ const FitnessBuddy = () => {
 
     try {
       // First, add the steps
-      const stepsResponse = await fetch('http://localhost:5001/api/progress/steps', {
+      const stepsResponse = await fetch('https://ai-powered-fitness-buddy-1.onrender.com/api/progress/steps', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -319,7 +319,7 @@ const FitnessBuddy = () => {
         setTodaySteps(stepsData.progress.steps);
 
         // Then, add the calories burned
-        await fetch('http://localhost:5001/api/progress', {
+        await fetch('https://ai-powered-fitness-buddy-1.onrender.com/api/progress', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -353,7 +353,7 @@ const FitnessBuddy = () => {
     const totalCaloriesFromSteps = Math.round(validSteps * 0.04);
 
     try {
-      const response = await fetch('http://localhost:5001/api/progress', {
+      const response = await fetch('https://ai-powered-fitness-buddy-1.onrender.com/api/progress', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -384,7 +384,7 @@ const FitnessBuddy = () => {
     if (!currentWorkout || !token) return;
 
     try {
-      const response = await fetch('http://localhost:5001/api/workouts', {
+      const response = await fetch('https://ai-powered-fitness-buddy-1.onrender.com/api/workouts', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

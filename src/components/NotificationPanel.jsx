@@ -24,7 +24,7 @@ export default function NotificationPanel({ userProfile }) {
   const [settingsLoading, setSettingsLoading] = useState(false);
   const [settingsSaved, setSettingsSaved] = useState(false);
 
-  const API_BASE_URL = "http://localhost:5001";
+  const API_BASE_URL = "https://ai-powered-fitness-buddy-1.onrender.com";
 
   const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
