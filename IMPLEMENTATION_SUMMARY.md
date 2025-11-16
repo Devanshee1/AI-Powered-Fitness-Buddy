@@ -206,6 +206,58 @@ Users can now set up automatic scheduled SMS notifications for:
 - Non-blocking: If SMS fails, the app continues working
 - Scheduler initializes after MongoDB connection
 
+## ✅ NEW: Step Calorie Tracking (COMPLETED!)
+
+### What Was Added:
+
+Automatic calorie calculation and tracking for daily steps:
+- **Backend Integration** - Steps now automatically calculate and save calories burned
+- **Database Persistence** - Both steps and calories stored in MongoDB Progress collection
+- **Accurate Calculation** - Uses industry-standard formula: ~0.04 calories per step
+- **Seamless Sync** - Frontend and backend use identical calculation
+
+### Implementation Details:
+
+#### **Backend:**
+- **[src/App.jsx:285-331](src/App.jsx#L285-L331)** - `addSteps()` function updated:
+  - Calculates calories: `Math.round(steps * 0.04)`
+  - Saves steps via `/api/progress/steps`
+  - Updates calories via `/api/progress`
+  - Graceful error handling with fallback
+- **[src/App.jsx:333-371](src/App.jsx#L333-L371)** - `setSteps()` function updated:
+  - Calculates total calories from step count
+  - Saves both steps and calories in single request
+  - Validates step range (0-50,000)
+- **[src/App.jsx:249-275](src/App.jsx#L249-L275)** - Added database loading on login:
+  - Fetches today's steps from `/api/progress/today`
+  - Replaces localStorage with database as source of truth
+
+#### **Frontend:**
+- **[src/pages/Dashboard.jsx:21-22](src/pages/Dashboard.jsx#L21-L22)** - Displays calculated calories:
+  - Shows "≈ X calories burned" under step count
+  - Uses same 0.04 cal/step calculation for consistency
+  - Real-time updates as steps change
+
+### Calorie Calculation Formula:
+
+```javascript
+// Industry standard: ~0.04-0.05 calories per step
+caloriesBurned = Math.round(steps * 0.04)
+```
+
+**Examples:**
+- 1,000 steps = 40 calories
+- 5,000 steps = 200 calories
+- 10,000 steps = 400 calories
+
+### Benefits:
+
+✅ **Automatic Tracking** - No manual calorie entry needed
+✅ **Database Synced** - Calories persist across devices
+✅ **Progress Analytics** - Calories appear in weekly charts
+✅ **Consistent Formula** - Frontend and backend match exactly
+✅ **Graceful Degradation** - Falls back to local state if offline
+
 ## 🚀 Next Steps
 
 1. Test the scheduled notification system:
@@ -219,4 +271,7 @@ Users can now set up automatic scheduled SMS notifications for:
    - Customizable notification messages
    - Multiple timezone support
    - Notification history/logs
+   - Water intake tracker
+   - Streak counter and achievements
+   - Workout timer with rest intervals
 

@@ -264,9 +264,8 @@ const FitnessBuddy = () => {
           }
         } catch (error) {
           console.error('Failed to load today\'s steps:', error);
-          // Fallback to localStorage
-          const savedSteps = localStorage.getItem("todaySteps");
-          if (savedSteps) setTodaySteps(parseInt(savedSteps));
+          // Keep steps at 0 if database fails
+          setTodaySteps(0);
         }
       }
     };
@@ -274,12 +273,7 @@ const FitnessBuddy = () => {
     loadTodaySteps();
   }, [isAuthenticated, token]);
 
-  // Save workout history to localStorage (steps are now saved to database)
-  useEffect(() => {
-    if (isAuthenticated && user) {
-      localStorage.setItem("workoutHistory", JSON.stringify(workoutHistory));
-    }
-  }, [isAuthenticated, user, workoutHistory]);
+  // Workout history is now fully database-driven (no localStorage needed)
 
   // Helper functions
   const showTempNotification = (text) => {
@@ -610,22 +604,11 @@ const FitnessBuddy = () => {
           />
           <Route
             path="activity"
-            element={
-              <ActivityPage
-                workoutHistory={workoutHistory}
-                todaySteps={todaySteps}
-              />
-            }
+            element={<ActivityPage />}
           />
           <Route
             path="profile"
-            element={
-              <ProfilePage
-                user={user}
-                workoutHistory={workoutHistory}
-                todaySteps={todaySteps}
-              />
-            }
+            element={<ProfilePage />}
           />
           <Route
             path="notifications"

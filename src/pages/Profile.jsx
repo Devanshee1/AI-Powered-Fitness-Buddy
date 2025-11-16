@@ -1,8 +1,49 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { User, Award, Flame, Target, Dumbbell, Activity, CheckCircle, BarChart3, TrendingUp } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 
-// We'll pass the user object, workout history, and steps from App.jsx
-const ProfilePage = ({ user, workoutHistory, todaySteps }) => {
+const ProfilePage = () => {
+  const { user, token } = useAuth();
+  const [workoutHistory, setWorkoutHistory] = useState([]);
+  const [todaySteps, setTodaySteps] = useState(0);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchProfileStats();
+  }, [token]);
+
+  const fetchProfileStats = async () => {
+    try {
+      // Fetch all workouts for lifetime stats
+      const workoutsResponse = await fetch('http://localhost:5001/api/workouts', {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+        },
+      });
+
+      // Fetch today's steps
+      const stepsResponse = await fetch('http://localhost:5001/api/progress/today', {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+        },
+      });
+
+      const workoutsData = await workoutsResponse.json();
+      const stepsData = await stepsResponse.json();
+
+      if (workoutsResponse.ok) {
+        setWorkoutHistory(workoutsData.workouts || []);
+      }
+
+      if (stepsResponse.ok) {
+        setTodaySteps(stepsData.progress?.steps || 0);
+      }
+    } catch (error) {
+      console.error('Error fetching profile stats:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   // Calculate total stats from workout history
   const totalWorkouts = workoutHistory.length;

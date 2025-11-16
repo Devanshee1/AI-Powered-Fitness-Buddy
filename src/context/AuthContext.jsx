@@ -76,9 +76,7 @@ export const AuthProvider = ({ children }) => {
     setIsAuthenticated(false);
     localStorage.removeItem('token');
     localStorage.removeItem('user');
-    localStorage.removeItem('fitnessUser');
-    localStorage.removeItem('todaySteps');
-    localStorage.removeItem('workoutHistory');
+    // All fitness data is now in database, no localStorage cleanup needed
   };
 
   const updateUser = (updatedUserData) => {
