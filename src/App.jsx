@@ -282,6 +282,15 @@ const FitnessBuddy = () => {
     navigate("/workout");
   };
 
+  const addSteps = (steps) => {
+  setTodaySteps((prevSteps) => Math.min((prevSteps || 0) + steps, 50000));
+};
+
+const setSteps = (steps) => {
+  const validSteps = Math.min(Math.max(steps, 0), 50000);
+  setTodaySteps(validSteps);
+};
+
   const completeWorkout = async () => {
     if (!currentWorkout || !token) return;
 
@@ -320,30 +329,30 @@ const FitnessBuddy = () => {
     }
   };
 
-  const addSteps = async (steps) => {
-    if (!token) return;
+  // const addSteps = async (steps) => {
+  //   if (!token) return;
 
-    try {
-      const response = await fetch('http://localhost:5001/api/progress/steps', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,
-        },
-        body: JSON.stringify({ steps }),
-      });
+  //   try {
+  //     const response = await fetch('http://localhost:5001/api/progress/steps', {
+  //       method: 'POST',
+  //       headers: {
+  //         'Content-Type': 'application/json',
+  //         'Authorization': `Bearer ${token}`,
+  //       },
+  //       body: JSON.stringify({ steps }),
+  //     });
 
-      const data = await response.json();
+  //     const data = await response.json();
 
-      if (response.ok) {
-        setTodaySteps(data.progress.steps);
-      }
-    } catch (error) {
-      console.error('Failed to add steps:', error);
-      // Fallback to local state
-      setTodaySteps((prev) => Math.min(prev + steps, 20000));
-    }
-  };
+  //     if (response.ok) {
+  //       setTodaySteps(data.progress.steps);
+  //     }
+  //   } catch (error) {
+  //     console.error('Failed to add steps:', error);
+  //     // Fallback to local state
+  //     setTodaySteps((prev) => Math.min(prev + steps, 20000));
+  //   }
+  // };
 
   const generateAIWorkouts = async () => {
     setIsGenerating(true);
@@ -507,22 +516,23 @@ const FitnessBuddy = () => {
           }
         >
           <Route
-            index
-            element={
-              <Dashboard
-                todaySteps={todaySteps}
-                addSteps={addSteps}
-                totalCalories={totalCalories}
-                weeklyWorkouts={weeklyWorkouts}
-                goalData={goalData}
-                getRecommendedWorkouts={getRecommendedWorkouts}
-                startWorkout={startWorkout}
-                generateAIWorkouts={generateAIWorkouts}
-                isGenerating={isGenerating}
-                aiWorkouts={aiWorkouts}
-              />
-            }
-          />
+  index
+  element={
+    <Dashboard
+      todaySteps={todaySteps}
+      addSteps={addSteps}
+      setSteps={setSteps}  // Add this new prop
+      totalCalories={totalCalories}
+      weeklyWorkouts={weeklyWorkouts}
+      goalData={goalData}
+      getRecommendedWorkouts={getRecommendedWorkouts}
+      startWorkout={startWorkout}
+      generateAIWorkouts={generateAIWorkouts}
+      isGenerating={isGenerating}
+      aiWorkouts={aiWorkouts}
+    />
+  }
+/>
           <Route
             path="progress"
             element={<Progress workoutHistory={workoutHistory} />}

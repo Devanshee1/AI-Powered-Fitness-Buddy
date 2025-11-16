@@ -1,12 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { PieChart, Pie, Cell, ResponsiveContainer } from 'recharts';
-import { Activity, Target, Dumbbell, Flame, ChevronRight } from 'lucide-react';
+import { Activity, Target, Dumbbell, Flame, ChevronRight, Edit2, Check, X } from 'lucide-react';
 
-// All state (e.g., todaySteps) and functions (e.g., addSteps)
-// are passed as props from the new App.jsx
 const Dashboard = ({
   todaySteps,
   addSteps,
+  setSteps, // New prop for setting steps directly
   totalCalories,
   weeklyWorkouts,
   goalData,
@@ -16,7 +15,34 @@ const Dashboard = ({
   isGenerating,
   aiWorkouts,
 }) => {
-  
+  const [isEditingSteps, setIsEditingSteps] = useState(false);
+  const [stepInput, setStepInput] = useState('');
+
+  // Calculate calories from steps (1000 steps ≈ 40 calories)
+  const stepsCalories = Math.round(((todaySteps || 0) / 1000) * 40);
+
+  const handleEditSteps = () => {
+    setStepInput((todaySteps || 0).toString());
+    setIsEditingSteps(true);
+  };
+
+  const handleSaveSteps = () => {
+    const newSteps = parseInt(stepInput) || 0;
+    if (newSteps >= 0 && newSteps <= 50000) {
+      setSteps(newSteps);
+      setIsEditingSteps(false);
+    }
+  };
+
+  const handleCancelEdit = () => {
+    setIsEditingSteps(false);
+    setStepInput('');
+  };
+
+  const handleAddSteps = (steps) => {
+    addSteps(steps);
+  };
+
   return (
     <div className="space-y-6">
       {/* Feature 2: Step Counter & Calorie Tracking */}
@@ -24,23 +50,67 @@ const Dashboard = ({
         <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl p-6 text-white">
           <div className="flex items-center justify-between mb-4">
             <Activity className="w-8 h-8" />
-            <button 
-              onClick={() => addSteps(1000)}
-              className="bg-white bg-opacity-20 hover:bg-opacity-30 px-3 py-1 rounded-lg text-sm"
-            >
-              +1000
-            </button>
+            <div className="flex gap-2">
+              {!isEditingSteps && (
+                <>
+                  <button 
+                    onClick={() => handleAddSteps(1000)}
+                    className="bg-white bg-opacity-20 hover:bg-opacity-30 px-3 py-1 rounded-lg text-sm transition"
+                  >
+                    +1000
+                  </button>
+                  <button 
+                    onClick={handleEditSteps}
+                    className="bg-white bg-opacity-20 hover:bg-opacity-30 px-2 py-1 rounded-lg text-sm transition"
+                    title="Edit steps manually"
+                  >
+                    <Edit2 className="w-4 h-4" />
+                  </button>
+                </>
+              )}
+            </div>
           </div>
+          
           <p className="text-sm opacity-90 mb-1">Today Steps</p>
-          <p className="text-3xl font-bold">{todaySteps.toLocaleString()}</p>
+          
+          {isEditingSteps ? (
+            <div className="flex items-center gap-2 mb-2">
+              <input
+                type="number"
+                value={stepInput}
+                onChange={(e) => setStepInput(e.target.value)}
+                className="bg-white bg-opacity-20 text-white text-2xl font-bold rounded-lg px-3 py-1 w-32 focus:outline-none focus:ring-2 focus:ring-white"
+                placeholder="0"
+                autoFocus
+              />
+              <button 
+                onClick={handleSaveSteps}
+                className="bg-green-500 hover:bg-green-600 p-2 rounded-lg transition"
+                title="Save"
+              >
+                <Check className="w-5 h-5" />
+              </button>
+              <button 
+                onClick={handleCancelEdit}
+                className="bg-red-500 hover:bg-red-600 p-2 rounded-lg transition"
+                title="Cancel"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+          ) : (
+            <p className="text-3xl font-bold">{todaySteps.toLocaleString()}</p>
+          )}
+          
           <p className="text-xs mt-2 opacity-75">Goal: 10,000 steps</p>
+          <p className="text-xs mt-1 opacity-75">≈ {stepsCalories} calories burned</p>
         </div>
 
         <div className="bg-gradient-to-br from-orange-500 to-red-600 rounded-2xl p-6 text-white">
           <Flame className="w-8 h-8 mb-4" />
           <p className="text-sm opacity-90 mb-1">Calories Burned</p>
-          <p className="text-3xl font-bold">{totalCalories}</p>
-          <p className="text-xs mt-2 opacity-75">This week</p>
+          <p className="text-3xl font-bold">{totalCalories + stepsCalories}</p>
+          <p className="text-xs mt-2 opacity-75">This week (workouts + steps)</p>
         </div>
 
         <div className="bg-gradient-to-br from-green-500 to-emerald-600 rounded-2xl p-6 text-white">
