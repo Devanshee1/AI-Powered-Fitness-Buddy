@@ -246,24 +246,40 @@ const FitnessBuddy = () => {
     },
   };
 
-  // Load data from localStorage
+  // Load today's steps from database
   useEffect(() => {
-    if (isAuthenticated) {
-      const savedSteps = localStorage.getItem("todaySteps");
-      if (savedSteps) setTodaySteps(parseInt(savedSteps));
+    const loadTodaySteps = async () => {
+      if (isAuthenticated && token) {
+        try {
+          const response = await fetch('http://localhost:5001/api/progress/today', {
+            headers: {
+              'Authorization': `Bearer ${token}`,
+            },
+          });
 
-      const savedHistory = localStorage.getItem("workoutHistory");
-      if (savedHistory) setWorkoutHistory(JSON.parse(savedHistory));
-    }
-  }, [isAuthenticated]);
+          const data = await response.json();
 
-  // Save data to localStorage
+          if (response.ok) {
+            setTodaySteps(data.progress.steps || 0);
+          }
+        } catch (error) {
+          console.error('Failed to load today\'s steps:', error);
+          // Fallback to localStorage
+          const savedSteps = localStorage.getItem("todaySteps");
+          if (savedSteps) setTodaySteps(parseInt(savedSteps));
+        }
+      }
+    };
+
+    loadTodaySteps();
+  }, [isAuthenticated, token]);
+
+  // Save workout history to localStorage (steps are now saved to database)
   useEffect(() => {
     if (isAuthenticated && user) {
-      localStorage.setItem("todaySteps", todaySteps.toString());
       localStorage.setItem("workoutHistory", JSON.stringify(workoutHistory));
     }
-  }, [isAuthenticated, user, todaySteps, workoutHistory]);
+  }, [isAuthenticated, user, workoutHistory]);
 
   // Helper functions
   const showTempNotification = (text) => {
@@ -282,14 +298,93 @@ const FitnessBuddy = () => {
     navigate("/workout");
   };
 
-  const addSteps = (steps) => {
-  setTodaySteps((prevSteps) => Math.min((prevSteps || 0) + steps, 50000));
-};
+  const addSteps = async (steps) => {
+    if (!token) {
+      // Fallback to local state if not authenticated
+      setTodaySteps((prevSteps) => Math.min((prevSteps || 0) + steps, 50000));
+      return;
+    }
 
-const setSteps = (steps) => {
-  const validSteps = Math.min(Math.max(steps, 0), 50000);
-  setTodaySteps(validSteps);
-};
+    // Calculate calories burned (approximately 0.04 calories per step)
+    const caloriesBurned = Math.round(steps * 0.04);
+
+    try {
+      // First, add the steps
+      const stepsResponse = await fetch('http://localhost:5001/api/progress/steps', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
+        },
+        body: JSON.stringify({ steps }),
+      });
+
+      const stepsData = await stepsResponse.json();
+
+      if (stepsResponse.ok) {
+        setTodaySteps(stepsData.progress.steps);
+
+        // Then, add the calories burned
+        await fetch('http://localhost:5001/api/progress', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            caloriesBurned: stepsData.progress.caloriesBurned + caloriesBurned
+          }),
+        });
+      } else {
+        // Fallback to local state
+        setTodaySteps((prevSteps) => Math.min((prevSteps || 0) + steps, 50000));
+      }
+    } catch (error) {
+      console.error('Failed to add steps:', error);
+      // Fallback to local state
+      setTodaySteps((prevSteps) => Math.min((prevSteps || 0) + steps, 50000));
+    }
+  };
+
+  const setSteps = async (steps) => {
+    const validSteps = Math.min(Math.max(steps, 0), 50000);
+
+    if (!token) {
+      // Fallback to local state if not authenticated
+      setTodaySteps(validSteps);
+      return;
+    }
+
+    // Calculate total calories burned from steps (approximately 0.04 calories per step)
+    const totalCaloriesFromSteps = Math.round(validSteps * 0.04);
+
+    try {
+      const response = await fetch('http://localhost:5001/api/progress', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          steps: validSteps,
+          caloriesBurned: totalCaloriesFromSteps
+        }),
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        setTodaySteps(data.progress.steps);
+      } else {
+        // Fallback to local state
+        setTodaySteps(validSteps);
+      }
+    } catch (error) {
+      console.error('Failed to set steps:', error);
+      // Fallback to local state
+      setTodaySteps(validSteps);
+    }
+  };
 
   const completeWorkout = async () => {
     if (!currentWorkout || !token) return;
@@ -329,30 +424,6 @@ const setSteps = (steps) => {
     }
   };
 
-  // const addSteps = async (steps) => {
-  //   if (!token) return;
-
-  //   try {
-  //     const response = await fetch('http://localhost:5001/api/progress/steps', {
-  //       method: 'POST',
-  //       headers: {
-  //         'Content-Type': 'application/json',
-  //         'Authorization': `Bearer ${token}`,
-  //       },
-  //       body: JSON.stringify({ steps }),
-  //     });
-
-  //     const data = await response.json();
-
-  //     if (response.ok) {
-  //       setTodaySteps(data.progress.steps);
-  //     }
-  //   } catch (error) {
-  //     console.error('Failed to add steps:', error);
-  //     // Fallback to local state
-  //     setTodaySteps((prev) => Math.min(prev + steps, 20000));
-  //   }
-  // };
 
   const generateAIWorkouts = async () => {
     setIsGenerating(true);
