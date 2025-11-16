@@ -1,154 +1,144 @@
-import React, { useState } from "react";
+import { useState } from "react";
+import { useNavigate, Link } from "react-router-dom";
+import { Dumbbell, Mail, Lock, AlertCircle } from "lucide-react";
 
-const Login = ({ onLoginSuccess }) => {
-  const [isSignUp, setIsSignUp] = useState(false);
+const Login = ({ onLogin }) => {
   const [formData, setFormData] = useState({
-    name: "",
-    age: "",
-    weight: "",
-    height: "",
-    gender: "male",
-    fitnessLevel: "beginner",
-    goal: "weight_loss",
+    email: "",
+    password: "",
   });
-
-  const toggleMode = () => setIsSignUp(!isSignUp);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
 
   const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData({ ...formData, [name]: value });
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value,
+    });
+    setError(""); // Clear error when user types
   };
 
-  const handleLogin = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const users = JSON.parse(localStorage.getItem("fitnessUsers") || "[]");
+    setError("");
+    setLoading(true);
 
-    if (isSignUp) {
-      // Sign Up
-      if (!formData.name) return alert("Name is required");
+    try {
+      const response = await fetch("https://ai-powered-fitness-buddy-1.onrender.com/api/auth/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(formData),
+      });
 
-      // Check if user already exists
-      if (users.find(u => u.name === formData.name)) {
-        return alert("User already exists! Please sign in.");
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Login failed");
       }
 
-      const newUser = { ...formData, joinDate: new Date().toISOString() };
-      users.push(newUser);
-      localStorage.setItem("fitnessUsers", JSON.stringify(users));
-      localStorage.setItem("currentUser", JSON.stringify(newUser));
-      onLoginSuccess(newUser);
+      // Store token and user data
+      localStorage.setItem("token", data.token);
+      localStorage.setItem("user", JSON.stringify(data.user));
 
-    } else {
-      // Sign In
-      const existingUser = users.find(u => u.name === formData.name);
-      if (!existingUser) return alert("User not registered! Please sign up first.");
-      localStorage.setItem("currentUser", JSON.stringify(existingUser));
-      onLoginSuccess(existingUser);
+      // Call parent component's onLogin function
+      onLogin(data.user, data.token);
+
+      // Redirect to dashboard
+      navigate("/");
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 p-4">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4">
       <div className="bg-white rounded-3xl shadow-2xl p-8 max-w-md w-full">
-        <h1 className="text-3xl font-bold text-gray-800 mb-6 text-center">
-          {isSignUp ? "Sign Up" : "Sign In"}
-        </h1>
-        <form onSubmit={handleLogin} className="space-y-4">
-          <input
-            type="text"
-            name="name"
-            placeholder="Your Name"
-            value={formData.name}
-            onChange={handleChange}
-            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-            required
-          />
+        {/* Header */}
+        <div className="text-center mb-8">
+          <div className="w-20 h-20 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full flex items-center justify-center mx-auto mb-4">
+            <Dumbbell className="w-10 h-10 text-white" />
+          </div>
+          <h1 className="text-3xl font-bold text-gray-800 mb-2">
+            Welcome Back!
+          </h1>
+          <p className="text-gray-600">Login to continue your fitness journey</p>
+        </div>
 
-          {isSignUp && (
-            <>
-              <div className="grid grid-cols-2 gap-4">
-                <input
-                  type="number"
-                  name="age"
-                  placeholder="Age"
-                  value={formData.age}
-                  onChange={handleChange}
-                  className="px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-                <select
-                  name="gender"
-                  value={formData.gender}
-                  onChange={handleChange}
-                  className="px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                >
-                  <option value="male">Male</option>
-                  <option value="female">Female</option>
-                  <option value="other">Other</option>
-                </select>
-              </div>
+        {/* Error Message */}
+        {error && (
+          <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-lg flex items-start">
+            <AlertCircle className="w-5 h-5 text-red-500 mr-2 flex-shrink-0 mt-0.5" />
+            <p className="text-sm text-red-700">{error}</p>
+          </div>
+        )}
 
-              <div className="grid grid-cols-2 gap-4">
-                <input
-                  type="number"
-                  name="weight"
-                  placeholder="Weight (kg)"
-                  value={formData.weight}
-                  onChange={handleChange}
-                  className="px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-                <input
-                  type="number"
-                  name="height"
-                  placeholder="Height (cm)"
-                  value={formData.height}
-                  onChange={handleChange}
-                  className="px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-              </div>
+        {/* Login Form */}
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {/* Email Input */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Email Address
+            </label>
+            <div className="relative">
+              <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+              <input
+                type="email"
+                name="email"
+                value={formData.email}
+                onChange={handleChange}
+                placeholder="you@example.com"
+                required
+                className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+          </div>
 
-              <div className="grid grid-cols-2 gap-4">
-                <select
-                  name="fitnessLevel"
-                  value={formData.fitnessLevel}
-                  onChange={handleChange}
-                  className="px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                >
-                  <option value="beginner">Beginner</option>
-                  <option value="intermediate">Intermediate</option>
-                  <option value="advanced">Advanced</option>
-                </select>
+          {/* Password Input */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Password
+            </label>
+            <div className="relative">
+              <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+              <input
+                type="password"
+                name="password"
+                value={formData.password}
+                onChange={handleChange}
+                placeholder="Enter your password"
+                required
+                className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+          </div>
 
-                <select
-                  name="goal"
-                  value={formData.goal}
-                  onChange={handleChange}
-                  className="px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                >
-                  <option value="weight_loss">Weight Loss</option>
-                  <option value="build_muscle">Build Muscle</option>
-                  <option value="stay_fit">Stay Fit</option>
-                </select>
-              </div>
-            </>
-          )}
-
+          {/* Submit Button */}
           <button
             type="submit"
-            className="w-full bg-gradient-to-r from-blue-500 to-indigo-600 text-white py-3 rounded-lg font-semibold hover:shadow-lg transition"
+            disabled={loading}
+            className="w-full bg-gradient-to-r from-blue-500 to-indigo-600 text-white py-3 rounded-lg font-semibold hover:shadow-lg transition disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {isSignUp ? "Sign Up" : "Sign In"}
+            {loading ? "Logging in..." : "Login"}
           </button>
         </form>
 
-        <p className="text-center text-gray-500 mt-4">
-          {isSignUp ? "Already have an account?" : "New here?"}{" "}
-          <button
-            onClick={toggleMode}
-            className="text-blue-600 font-semibold hover:underline"
-          >
-            {isSignUp ? "Sign In" : "Sign Up"}
-          </button>
-        </p>
+        {/* Signup Link */}
+        <div className="mt-6 text-center">
+          <p className="text-gray-600">
+            Don't have an account?{" "}
+            <Link
+              to="/signup"
+              className="text-blue-600 hover:text-blue-700 font-semibold"
+            >
+              Sign Up
+            </Link>
+          </p>
+        </div>
       </div>
     </div>
   );

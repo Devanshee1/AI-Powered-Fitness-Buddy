@@ -1,9 +1,61 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Activity, Flame, Calendar, Target } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 
-// We will pass workoutHistory and todaySteps as props from App.jsx
-const ActivityPage = ({ workoutHistory, todaySteps }) => {
-  
+const ActivityPage = () => {
+  const { token } = useAuth();
+  const [workoutHistory, setWorkoutHistory] = useState([]);
+  const [todaySteps, setTodaySteps] = useState(0);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchActivityData();
+  }, [token]);
+
+  const fetchActivityData = async () => {
+    try {
+      // Fetch today's steps
+      const stepsResponse = await fetch('https://ai-powered-fitness-buddy-1.onrender.com/api/progress/today', {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+        },
+      });
+
+      // Fetch workout history
+      const workoutsResponse = await fetch('https://ai-powered-fitness-buddy-1.onrender.com/api/workouts?limit=20', {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+        },
+      });
+
+      const stepsData = await stepsResponse.json();
+      const workoutsData = await workoutsResponse.json();
+
+      if (stepsResponse.ok) {
+        setTodaySteps(stepsData.progress?.steps || 0);
+      }
+
+      if (workoutsResponse.ok) {
+        setWorkoutHistory(workoutsData.workouts || []);
+      }
+    } catch (error) {
+      console.error('Error fetching activity data:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center">
+          <div className="w-16 h-16 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-gray-600">Loading your activity...</p>
+        </div>
+      </div>
+    );
+  }
+
   // 1. Create a "steps" activity for today
   const todayStepActivity = {
     type: 'steps',
@@ -16,7 +68,7 @@ const ActivityPage = ({ workoutHistory, todaySteps }) => {
   // We add 'type' to workout objects to distinguish them
   const combinedActivities = [
     todayStepActivity,
-    ...workoutHistory.map(w => ({ ...w, type: 'workout' }))
+    ...workoutHistory.map(w => ({ ...w, type: 'workout', date: w.completedAt }))
   ];
 
   // 3. Sort all activities by date, most recent first
