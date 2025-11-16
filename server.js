@@ -20,6 +20,14 @@ connectDB().then(() => {
 
 const app = express();
 
+app.get("/health", (req, res) => {
+  res.status(200).json({
+    status: "OK",
+    message: "Backend is running!",
+    timestamp: new Date(),
+  });
+});
+
 // 🌱 CORS must come BEFORE other middleware
 app.use(cors({
   origin: "*",
